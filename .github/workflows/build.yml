@@ -11,8 +11,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Configurer Git
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Recuperer le code
         uses: actions/checkout@v4
+        with:
+          ref: New
 
       - name: Installer Node.js
         uses: actions/setup-node@v4
@@ -24,3 +29,4 @@ jobs:
 
       - name: Compiler le site
         run: npm run build
+        
