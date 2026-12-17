@@ -1,1 +1,37 @@
 
+name: Installer le projet Gou Lakay
+
+on:
+  push:
+    paths:
+      - 'gou-lakay-production-paquet-corrige.zip'
+      - '.github/workflows/install.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Extraire le projet
+        run: |
+          unzip -o gou-lakay-production-paquet-corrige.zip -d .
+          rm -f main.tsx styles.css 0001_initial_schema.sql DECISIONS_VALIDATED.md
+          rm -rf src/sr
+          rm -f gou-lakay-production-paquet-corrige.zip
+
+      - name: Enregistrer les fichiers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Installer la structure correcte de Gou Lakay Production"
+            git push
+          fi
+          
