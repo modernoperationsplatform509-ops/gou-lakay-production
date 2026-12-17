@@ -15,6 +15,9 @@ jobs:
   install:
     runs-on: ubuntu-latest
     steps:
+      - name: Configurer Git en SHA-256
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
         with:
