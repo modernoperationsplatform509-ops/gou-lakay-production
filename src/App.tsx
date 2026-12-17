@@ -8,8 +8,7 @@ const copy = {
     eyebrow: "LE GOÛT AUTHENTIQUE D’HAÏTI",
     title: "Les richesses de notre terre, transformées avec soin.",
     intro: "Gou Lakay Production valorise les produits agricoles haïtiens à travers une transformation locale, attentive et tournée vers l’avenir.",
-    products: "Découvrir nos produits",
-    story: "Notre engagement",
+    products: "Découvrir nos produits", story: "Notre engagement",
     section: "Nos familles de produits",
     sectionIntro: "Des saveurs inspirées du terroir haïtien. Les formats, disponibilités et prix sont confirmés avec notre équipe.",
     items: ["Mamba", "Confitures", "Épices haïtiennes", "Café haïtien", "Jus naturels"],
@@ -25,8 +24,7 @@ const copy = {
     eyebrow: "GOU OTANTIK AYITI",
     title: "Richès tè nou an, transfòme avèk swen.",
     intro: "Gou Lakay Production mete pwodwi agrikòl ayisyen yo an valè atravè transfòmasyon lokal ki fèt avèk atansyon.",
-    products: "Dekouvri pwodwi nou yo",
-    story: "Angajman nou",
+    products: "Dekouvri pwodwi nou yo", story: "Angajman nou",
     section: "Fanmi pwodwi nou yo",
     sectionIntro: "Bon gou ki soti nan tè ayisyen an. Kontakte ekip nou an pou konnen fòma, disponiblite ak pri yo.",
     items: ["Manba", "Konfitir", "Epis ayisyen", "Kafe ayisyen", "Ji natirèl"],
@@ -42,8 +40,7 @@ const copy = {
     eyebrow: "THE AUTHENTIC TASTE OF HAITI",
     title: "The richness of our land, carefully transformed.",
     intro: "Gou Lakay Production celebrates Haitian agricultural products through thoughtful local processing.",
-    products: "Discover our products",
-    story: "Our commitment",
+    products: "Discover our products", story: "Our commitment",
     section: "Our product families",
     sectionIntro: "Flavours inspired by Haiti. Contact our team to confirm formats, availability and prices.",
     items: ["Mamba", "Jams", "Haitian spices", "Haitian coffee", "Natural juices"],
@@ -86,7 +83,6 @@ export default function App() {
           )}
         </div>
       </header>
-
       <section className="hero" id="home">
         <div className="hero-copy">
           <p className="eyebrow">{t.eyebrow}</p>
@@ -102,7 +98,6 @@ export default function App() {
           <span className="art-caption">DE LA TERRE<br/>À VOTRE TABLE</span>
         </div>
       </section>
-
       <section className="section products" id="products">
         <p className="eyebrow">GOU LAKAY PRODUCTION</p>
         <h2>{t.section}</h2>
@@ -114,7 +109,6 @@ export default function App() {
           </article>)}
         </div>
       </section>
-
       <section className="commitment" id="story">
         <div className="commitment-number">01 / 03</div>
         <div id="commitments">
@@ -123,7 +117,6 @@ export default function App() {
           <p>{t.promiseText}</p>
         </div>
       </section>
-
       <section className="contact-section" id="contact">
         <p className="eyebrow">RESTONS EN CONTACT</p>
         <h2>{t.contact}</h2>
@@ -131,7 +124,6 @@ export default function App() {
         <a className="button primary" href={whatsapp} target="_blank" rel="noreferrer">{t.order}</a>
         <div id="partners" className="partner-note">Ambassadeurs et partenaires : les candidatures et informations seront publiées ici.</div>
       </section>
-
       <footer><span>GOU LAKAY PRODUCTION</span><span>{t.footer}</span><span>goulakayproduction@gmail.com • +509 4062-2865</span></footer>
     </main>
   );

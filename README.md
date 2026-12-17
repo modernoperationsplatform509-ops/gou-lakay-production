@@ -1,19 +1,16 @@
 # Gou Lakay Production — fondation technique
 
-Ce dépôt contient la première fondation du projet : application web mobile-first, multilingue (FR/HT/EN), catalogue initial, navigation et première migration PostgreSQL/Supabase.
+Projet React + TypeScript + Vite, interface mobile-first en français, kreyòl ayisyen et anglais.
 
-## Important
-Cette fondation n'est pas encore une plateforme de production. Les paiements, WhatsApp automatisé, comptes sécurisés, commandes réelles, commissions, administration complète, sauvegardes et transporteurs nécessitent des développements, clés privées et tests supplémentaires.
-
-## Démarrage local
+## Démarrage
 1. Installer Node.js 20 ou supérieur.
-2. `npm install`
-3. Copier `.env.example` vers `.env.local` et renseigner les variables Supabase seulement après création du projet.
-4. `npm run dev`
+2. Exécuter `npm install`.
+3. Exécuter `npm run dev`.
 
-## Déploiement prévu
-- Frontend : Cloudflare Pages
-- Authentification, stockage et PostgreSQL : Supabase
-- Code : GitHub
+## Architecture prévue
+- Interface : React + Vite
+- Base de données / authentification : Supabase PostgreSQL
+- Hébergement web prévu : Cloudflare Pages
+- Code source : GitHub
 
-Ne jamais placer une clé `service_role`, un mot de passe ou un secret dans le frontend.
+Cette fondation n'est pas encore une plateforme prête pour les commandes réelles. Les comptes, paiements, commissions, gestion des stocks, automatisations WhatsApp, politiques de sécurité, sauvegardes et intégrations devront être développés et testés avant lancement. Ne jamais placer une clé `service_role` dans le frontend.
