@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+with:
+  ref: New
 
       - name: Extraire le projet
         run: |
