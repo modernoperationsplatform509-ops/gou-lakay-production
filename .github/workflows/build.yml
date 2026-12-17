@@ -1,0 +1,26 @@
+
+name: Tester le projet Gou Lakay
+
+on:
+  push:
+    branches:
+      - New
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer les dependances
+        run: npm install
+
+      - name: Compiler le site
+        run: npm run build
