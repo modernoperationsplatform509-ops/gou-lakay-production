@@ -60,10 +60,14 @@ const productDescriptions = [
 ];
 
 export default function App() {
-  const [catalogueStatus, setCatalogueStatus] = useState("Connexion à Supabase…");
+  const [catalogueStatus, setCatalogueStatus] = useState("Chargement…");
+  const [products, setProducts] = useState<any[]>([]);
   useEffect(() => {
-    supabase.from("products").select("id").eq("is_active", true).limit(1)
-      .then(({data, error}) => setCatalogueStatus(error ? "Catalogue indisponible." : data?.length ? "Catalogue connecté." : "Connecté — aucun produit actif."));
+    supabase.from("products").select("id,name_fr,name_ht,name_en,description_fr,product_variants(id,format_label,price_htg,price_usd,stock_quantity)").eq("is_active", true).eq("product_variants.is_active", true)
+      .then(({data,error}) => {
+        setProducts(data || []);
+        setCatalogueStatus(error ? "Catalogue indisponible." : data?.length ? "Catalogue connecté." : "Produits bientôt disponibles.");
+      });
   }, []);
   const [language, setLanguage] = useState<Language>("fr");
   const t = copy[language];
@@ -106,9 +110,13 @@ export default function App() {
         <h2>{t.section}</h2>
         <p className="section-intro">{t.sectionIntro}</p><p role="status">{catalogueStatus}</p>
         <div className="product-grid">
-          {t.items.map((name, i) => <article className="product-card" key={name}>
-            <div className={`product-art art-${i + 1}`}><span>{String(i + 1).padStart(2, "0")}</span></div>
-            <div className="product-info"><h3>{name}</h3><p>{productDescriptions[i]}</p></div>
+          {products.map((product, i) => <article className="product-card" key={product.id}>
+            <div className={`product-art art-${(i % 2) + 1}`}><span>{String(i + 1).padStart(2, "0")}</span></div>
+            <div className="product-info">
+              <h3>{language === "ht" ? product.name_ht || product.name_fr : language === "en" ? product.name_en || product.name_fr : product.name_fr}</h3>
+              <p>{product.description_fr || ""}</p>
+              {product.product_variants?.map((v:any) => <p key={v.id}>{v.format_label} {v.price_htg != null ? `— ${v.price_htg} HTG` : ""} {v.price_usd != null ? `— $${v.price_usd}` : ""}</p>)}
+            </div>
           </article>)}
         </div>
       </section>
