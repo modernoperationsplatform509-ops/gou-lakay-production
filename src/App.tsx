@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
 
 type Language = "fr" | "ht" | "en";
 
@@ -62,6 +63,11 @@ const productDescriptions = [
 ];
 
 export default function App() {
+  const [catalogueStatus, setCatalogueStatus] = useState("Connexion à Supabase…");
+  useEffect(() => {
+    supabase.from("products").select("id").eq("is_active", true).limit(1)
+      .then(({data, error}) => setCatalogueStatus(error ? "Catalogue indisponible." : data?.length ? "Catalogue connecté." : "Connecté — aucun produit actif."));
+  }, []);
   const [language, setLanguage] = useState<Language>("fr");
   const t = copy[language];
   const phone = "50940622865";
@@ -101,7 +107,7 @@ export default function App() {
       <section className="section products" id="products">
         <p className="eyebrow">GOU LAKAY PRODUCTION</p>
         <h2>{t.section}</h2>
-        <p className="section-intro">{t.sectionIntro}</p>
+        <p className="section-intro">{t.sectionIntro}</p><p role="status">{catalogueStatus}</p>
         <div className="product-grid">
           {t.items.map((name, i) => <article className="product-card" key={name}>
             <div className={`product-art art-${i + 1}`}><span>{String(i + 1).padStart(2, "0")}</span></div>
