@@ -12,7 +12,7 @@ const copy = {
     products: "Découvrir nos produits", story: "Notre engagement",
     section: "Nos familles de produits",
     sectionIntro: "Des saveurs inspirées du terroir haïtien. Les formats, disponibilités et prix sont confirmés avec notre équipe.",
-    items: ["Mamba", "Confitures", "Épices haïtiennes", "Café haïtien", "Jus naturels"],
+    items: ["Mamba", "Confitures"],
     promise: "Valoriser la production locale",
     promiseText: "Contribuer à réduire le gaspillage des récoltes et à encourager la consommation des produits locaux.",
     contact: "Parlons de votre commande",
@@ -28,7 +28,7 @@ const copy = {
     products: "Dekouvri pwodwi nou yo", story: "Angajman nou",
     section: "Fanmi pwodwi nou yo",
     sectionIntro: "Bon gou ki soti nan tè ayisyen an. Kontakte ekip nou an pou konnen fòma, disponiblite ak pri yo.",
-    items: ["Manba", "Konfitir", "Epis ayisyen", "Kafe ayisyen", "Ji natirèl"],
+    items: ["Manba", "Konfitir"],
     promise: "Bay pwodiksyon lokal la valè",
     promiseText: "Ede diminye gaspiyaj rekòt yo epi ankouraje konsomasyon pwodwi lokal yo.",
     contact: "Ann pale sou kòmand ou",
@@ -44,7 +44,7 @@ const copy = {
     products: "Discover our products", story: "Our commitment",
     section: "Our product families",
     sectionIntro: "Flavours inspired by Haiti. Contact our team to confirm formats, availability and prices.",
-    items: ["Mamba", "Jams", "Haitian spices", "Haitian coffee", "Natural juices"],
+    items: ["Mamba", "Jams"],
     promise: "Supporting local production",
     promiseText: "Helping reduce harvest waste and encouraging the consumption of locally made products.",
     contact: "Let’s discuss your order",
@@ -57,9 +57,6 @@ const copy = {
 const productDescriptions = [
   "Une pâte traditionnelle inspirée des saveurs haïtiennes.",
   "Des préparations fruitées à découvrir selon les disponibilités.",
-  "Des assaisonnements inspirés de la cuisine haïtienne.",
-  "Une sélection autour du café haïtien.",
-  "Des boissons préparées à partir de fruits et produits locaux."
 ];
 
 export default function App() {
