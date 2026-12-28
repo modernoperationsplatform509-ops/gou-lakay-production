@@ -210,28 +210,53 @@ Le goût authentique d’Haïti.<br>
   }
 })();
             </script>
-  <!-- ADMIN PHOTOS GOU LAKAY -->
+  <!-- ADMINISTRATION GOU LAKAY -->
 <section style="padding:25px;background:#f3f8ed;margin:20px;border-radius:15px">
-<h2>Administration Gou Lakay</h2>
+<h2>Administration Gou Lakay Production</h2>
+
 <input id="glEmail" type="email" placeholder="Email administrateur">
 <input id="glPassword" type="password" placeholder="Mot de passe">
 <button onclick="glLogin()">Se connecter</button>
+
 <div id="glPanel" hidden>
-<h3>Photo individuelle du produit</h3>
-<select id="glVariant">
-<option value="">Choisir une variété</option>
+<hr>
+<h3>Modifier un produit</h3>
+
+<label>Produit et variété</label>
+<select id="glVariant" onchange="glLoadFields()">
+<option value="">Choisir</option>
 </select>
-<input id="glPhoto" type="file" accept="image/jpeg,image/png,image/webp">
-<button onclick="glUpload()">Enregistrer la photo</button>
+
+<label>Nom du produit</label>
+<input id="glName" type="text">
+
+<label>Description</label>
+<textarea id="glDescription"></textarea>
+
+<label>Prix en gourdes</label>
+<input id="glHTG" type="number">
+
+<label>Prix en dollars</label>
+<input id="glUSD" type="number" step="0.01">
+
+<label>Stock disponible</label>
+<input id="glStock" type="number">
+
+<button onclick="glSave()">Enregistrer les modifications</button>
 </div>
 <p id="glMessage"></p>
 </section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const glDB=window.supabase.createClient(
 "https://hjgmcxbpzoctsqhzsxou.supabase.co",
 "sb_publishable_00YbRumHvp-7Mg4eEaeqNA_0QR2VAzt"
 );
+
+let glProducts=[];
+let glSelected=null;
+
 async function glLogin(){
 const m=document.getElementById("glMessage");
 m.textContent="Connexion...";
@@ -240,36 +265,70 @@ email:document.getElementById("glEmail").value,
 password:document.getElementById("glPassword").value
 });
 if(error){m.textContent=error.message;return;}
+
 const {data,error:e}=await glDB.from("products")
-.select("name_fr,product_variants(id,format_label,is_active)")
-.eq("is_active",true);
+.select("id,name_fr,description_fr,product_variants(id,format_label,price_htg,price_usd,stock_quantity,is_active)")
+.order("name_fr");
+
 if(e){m.textContent=e.message;return;}
+
+glProducts=data;
 const sel=document.getElementById("glVariant");
-sel.innerHTML='<option value="">Choisir une variété</option>';
-data.forEach(p=>(p.product_variants||[]).filter(v=>v.is_active).forEach(v=>{
+sel.innerHTML='<option value="">Choisir un produit</option>';
+
+data.forEach(p=>(p.product_variants||[]).forEach(v=>{
 const o=document.createElement("option");
 o.value=v.id;
 o.textContent=p.name_fr+" — "+v.format_label;
 sel.appendChild(o);
 }));
+
 document.getElementById("glPanel").hidden=false;
-m.textContent="Connecté. Choisis une variété.";
+m.textContent="Connecté. Choisis un produit.";
 }
-async function glUpload(){
-const m=document.getElementById("glMessage");
+
+function glLoadFields(){
 const id=document.getElementById("glVariant").value;
-const file=document.getElementById("glPhoto").files[0];
-if(!id||!file){m.textContent="Choisis une variété et une photo.";return;}
-if(file.size>5*1024*1024){m.textContent="Photo maximum : 5 Mo.";return;}
-m.textContent="Envoi en cours...";
-const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const {error:u}=await glDB.storage.from("product-images").upload(path,file);
-if(u){m.textContent=u.message;return;}
-const url=glDB.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-const {error}=await glDB.from("product_variants")
-.update({image_url:url}).eq("id",id);
-m.textContent=error?"Erreur : "+error.message:"Photo enregistrée !";
+glSelected=null;
+for(const p of glProducts){
+const v=(p.product_variants||[]).find(x=>x.id===id);
+if(v){glSelected={p,v};break;}
 }
-</script>
+if(!glSelected)return;
+
+document.getElementById("glName").value=glSelected.p.name_fr||"";
+document.getElementById("glDescription").value=glSelected.p.description_fr||"";
+document.getElementById("glHTG").value=glSelected.v.price_htg??"";
+document.getElementById("glUSD").value=glSelected.v.price_usd??"";
+document.getElementById("glStock").value=glSelected.v.stock_quantity??0;
+}
+
+async function glSave(){
+const m=document.getElementById("glMessage");
+if(!glSelected){m.textContent="Choisis un produit.";return;}
+
+const {p,v}=glSelected;
+m.textContent="Enregistrement...";
+
+const {error:e1}=await glDB.from("products")
+.update({
+name_fr:document.getElementById("glName").value.trim(),
+description_fr:document.getElementById("glDescription").value.trim()
+}).eq("id",p.id);
+
+if(e1){m.textContent="Erreur produit : "+e1.message;return;}
+
+const {error:e2}=await glDB.from("product_variants")
+.update({
+price_htg:document.getElementById("glHTG").value===""?null:Number(document.getElementById("glHTG").value),
+price_usd:document.getElementById("glUSD").value===""?null:Number(document.getElementById("glUSD").value),
+stock_quantity:Number(document.getElementById("glStock").value)
+}).eq("id",v.id);
+
+if(e2){m.textContent="Erreur variante : "+e2.message;return;}
+
+m.textContent="Modifications enregistrées avec succès !";
+}
+  </script>
 </body>
 </html>
