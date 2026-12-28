@@ -211,96 +211,64 @@ Le goût authentique d’Haïti.<br>
 })();
             </script>
   <!-- ADMIN PHOTOS GOU LAKAY -->
-<section style="padding:25px;background:#f3f8ed;border-radius:15px;margin:20px;">
-  <h2>Administration – Gou Lakay Production</h2>
-  <p>Connecte-toi pour gérer les photos des produits.</p>
-
-  <input id="glEmail" type="email" placeholder="Email administrateur">
-  <input id="glPassword" type="password" placeholder="Mot de passe">
-  <button onclick="glLogin()">Se connecter</button>
-
-  <div id="glPanel" hidden>
-    <hr>
-    <h3>Modifier une photo de produit</h3>
-    <select id="glProduct">
-      <option value="">Choisir un produit</option>
-    </select>
-    <p>Choisir une photo dans ta galerie :</p>
-    <input id="glPhoto" type="file" accept="image/jpeg,image/png,image/webp">
-    <button onclick="glUpload()">Envoyer la photo</button>
-  </div>
-  <p id="glMessage"></p>
+<section style="padding:25px;background:#f3f8ed;margin:20px;border-radius:15px">
+<h2>Administration Gou Lakay</h2>
+<input id="glEmail" type="email" placeholder="Email administrateur">
+<input id="glPassword" type="password" placeholder="Mot de passe">
+<button onclick="glLogin()">Se connecter</button>
+<div id="glPanel" hidden>
+<h3>Photo individuelle du produit</h3>
+<select id="glVariant">
+<option value="">Choisir une variété</option>
+</select>
+<input id="glPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+<button onclick="glUpload()">Enregistrer la photo</button>
+</div>
+<p id="glMessage"></p>
 </section>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const glDB = window.supabase.createClient(
-  "https://hjgmcxbpzoctsqhzsxou.supabase.co",
-  "sb_publishable_00YbRumHvp-7Mg4eEaeqNA_0QR2VAzt"
+const glDB=window.supabase.createClient(
+"https://hjgmcxbpzoctsqhzsxou.supabase.co",
+"sb_publishable_00YbRumHvp-7Mg4eEaeqNA_0QR2VAzt"
 );
-
-async function glLogin() {
-  const message = document.getElementById("glMessage");
-  message.textContent = "Connexion en cours...";
-  const {error} = await glDB.auth.signInWithPassword({
-    email: document.getElementById("glEmail").value,
-    password: document.getElementById("glPassword").value
-  });
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-    return;
-  }
-  document.getElementById("glPanel").hidden = false;
-  const {data, error: loadError} = await glDB
-    .from("products").select("id,name_fr").order("name_fr");
-  if (loadError) {
-    message.textContent = "Erreur produits : " + loadError.message;
-    return;
-  }
-  const select = document.getElementById("glProduct");
-  data.forEach(p => {
-    const option = document.createElement("option");
-    option.value = p.id;
-    option.textContent = p.name_fr;
-    select.appendChild(option);
-  });
-  message.textContent = "Connecté. Choisis un produit.";
+async function glLogin(){
+const m=document.getElementById("glMessage");
+m.textContent="Connexion...";
+const {error}=await glDB.auth.signInWithPassword({
+email:document.getElementById("glEmail").value,
+password:document.getElementById("glPassword").value
+});
+if(error){m.textContent=error.message;return;}
+const {data,error:e}=await glDB.from("products")
+.select("name_fr,product_variants(id,format_label,is_active)")
+.eq("is_active",true);
+if(e){m.textContent=e.message;return;}
+const sel=document.getElementById("glVariant");
+sel.innerHTML='<option value="">Choisir une variété</option>';
+data.forEach(p=>(p.product_variants||[]).filter(v=>v.is_active).forEach(v=>{
+const o=document.createElement("option");
+o.value=v.id;
+o.textContent=p.name_fr+" — "+v.format_label;
+sel.appendChild(o);
+}));
+document.getElementById("glPanel").hidden=false;
+m.textContent="Connecté. Choisis une variété.";
 }
-
-async function glUpload() {
-  const message = document.getElementById("glMessage");
-  const productId = document.getElementById("glProduct").value;
-  const file = document.getElementById("glPhoto").files[0];
-
-  if (!productId || !file) {
-    message.textContent = "Choisis un produit et une photo.";
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    message.textContent = "La photo doit faire moins de 5 Mo.";
-    return;
-  }
-
-  message.textContent = "Envoi de la photo...";
-  const path = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-  const {error: uploadError} = await glDB.storage
-    .from("product-images").upload(path, file);
-
-  if (uploadError) {
-    message.textContent = "Erreur photo : " + uploadError.message;
-    return;
-  }
-
-  const imageUrl = glDB.storage
-    .from("product-images").getPublicUrl(path).data.publicUrl;
-
-  const {error} = await glDB.from("products")
-    .update({image_url: imageUrl}).eq("id", productId);
-
-  message.textContent = error
-    ? "Erreur enregistrement : " + error.message
-    : "Photo enregistrée avec succès !";
+async function glUpload(){
+const m=document.getElementById("glMessage");
+const id=document.getElementById("glVariant").value;
+const file=document.getElementById("glPhoto").files[0];
+if(!id||!file){m.textContent="Choisis une variété et une photo.";return;}
+if(file.size>5*1024*1024){m.textContent="Photo maximum : 5 Mo.";return;}
+m.textContent="Envoi en cours...";
+const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const {error:u}=await glDB.storage.from("product-images").upload(path,file);
+if(u){m.textContent=u.message;return;}
+const url=glDB.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+const {error}=await glDB.from("product_variants")
+.update({image_url:url}).eq("id",id);
+m.textContent=error?"Erreur : "+error.message:"Photo enregistrée !";
 }
 </script>
 </body>
