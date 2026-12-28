@@ -133,5 +133,83 @@ footer a{color:#bce98b}
 Le goût authentique d’Haïti.<br>
 © 2026 Gou Lakay Production. Tous droits réservés.
 </footer>
+  
+<script>
+(async function () {
+  const grid = document.querySelector('.products');
+  if (!grid) return;
+
+  const url = 'https://hjgmcxbpzoctsqhzsxou.supabase.co/rest/v1/products?select=id,slug,name_fr,description_fr,image_url,product_variants(id,format_label,price_htg,price_usd,is_active)&is_active=eq.true&order=created_at.asc';
+
+  const key = 'sb_publishable_00YbRumHvp-7Mg4eEaeqNA_0QR2VAzt';
+
+  const images = {
+    mamba: 'https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=700',
+    confitures: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700',
+    'cafe-haitien': 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700',
+    'jus-naturels': 'https://images.unsplash.com/photo-1546173159-315724a31696?w=700'
+  };
+
+  try {
+    const response = await fetch(url, {
+      headers: {
+        apikey: key,
+        Authorization: 'Bearer ' + key
+      }
+    });
+
+    if (!response.ok) throw new Error('Connexion impossible');
+
+    const products = await response.json();
+    const cards = [];
+
+    products.forEach(product => {
+      (product.product_variants || [])
+        .filter(v => v.is_active)
+        .forEach(variant => {
+          const card = document.createElement('article');
+          card.className = 'product';
+
+          const img = document.createElement('img');
+          img.src = product.image_url || images[product.slug] || images.mamba;
+          img.alt = product.name_fr;
+          img.loading = 'lazy';
+
+          const content = document.createElement('div');
+          content.className = 'product-content';
+
+          const title = document.createElement('h3');
+          title.textContent = product.name_fr;
+
+          const description = document.createElement('p');
+          description.textContent = variant.format_label || product.description_fr || '';
+
+          const price = document.createElement('div');
+          price.className = 'price';
+
+          const prices = [];
+          if (variant.price_htg !== null) prices.push(variant.price_htg + ' HTG');
+          if (variant.price_usd !== null) prices.push(variant.price_usd + ' USD');
+          price.textContent = prices.length ? prices.join(' / ') : 'Prix : sur demande';
+
+          const order = document.createElement('a');
+          order.className = 'order';
+          order.textContent = 'Commander sur WhatsApp';
+          order.href = 'https://wa.me/50940622865?text=' +
+            encodeURIComponent('Bonjour, je souhaite commander ' + product.name_fr + ' - ' + variant.format_label);
+
+          content.append(title, description, price, order);
+          card.append(img, content);
+          cards.push(card);
+        });
+    });
+
+    if (cards.length) grid.replaceChildren(...cards);
+  } catch (error) {
+    console.error('Catalogue Supabase :', error);
+  }
+})();
+            </script>
+  
 </body>
 </html>
