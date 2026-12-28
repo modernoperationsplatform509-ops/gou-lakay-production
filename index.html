@@ -139,7 +139,7 @@ Le goût authentique d’Haïti.<br>
   const grid = document.querySelector('.products');
   if (!grid) return;
 
-  const url = 'https://hjgmcxbpzoctsqhzsxou.supabase.co/rest/v1/products?select=id,slug,name_fr,description_fr,image_url,product_variants(id,format_label,price_htg,price_usd,is_active)&is_active=eq.true&order=created_at.asc';
+  const url = 'https://hjgmcxbpzoctsqhzsxou.supabase.co/rest/v1/products?select=id,slug,name_fr,description_fr,image_url,product_variants(id,format_label,price_htg,price_usd,is_active,image_url)&is_active=eq.true&order=created_at.asc';
 
   const key = 'sb_publishable_00YbRumHvp-7Mg4eEaeqNA_0QR2VAzt';
 
