@@ -283,11 +283,21 @@ glProducts=data;
 const sel=document.getElementById("glVariant");
 sel.innerHTML='<option value="">Choisir un produit</option>';
 
+const photoSel=document.getElementById("glPhotoVariant");
+photoSel.innerHTML='<option value="">Choisir un produit</option>';
+
 data.forEach(p=>(p.product_variants||[]).forEach(v=>{
+const label=p.name_fr+" — "+v.format_label;
+
 const o=document.createElement("option");
 o.value=v.id;
-o.textContent=p.name_fr+" — "+v.format_label;
+o.textContent=label;
 sel.appendChild(o);
+
+const po=document.createElement("option");
+po.value=v.id;
+po.textContent=label;
+photoSel.appendChild(po);
 }));
 
 document.getElementById("glPanel").hidden=false;
