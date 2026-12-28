@@ -1,41 +1,52 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#173b20">
-<title>Gou Lakay Production | Le goût authentique d'Haïti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Gou Lakay Production : produits agricoles haïtiens transformés avec soin. Le goût authentique d’Haïti.">
+<title>Gou Lakay Production | Le goût authentique d’Haïti</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;color:#18351c;line-height:1.6}
-header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:white}
-.logo{font-weight:bold;color:#268400;font-size:19px}
-nav a{margin:8px;text-decoration:none;color:#18351c;font-size:13px}
-.hero{padding:100px 8%;background:linear-gradient(120deg,#edf7e5,#fff)}
-.hero h1{font-family:Georgia,serif;font-size:clamp(40px,7vw,65px);line-height:1.1;margin:20px 0}
-.hero h1 span{color:#268400}
-.hero p{max-width:550px;color:#596859}
-.btn{display:inline-block;background:#268400;color:white;padding:13px 22px;text-decoration:none;margin-top:25px;border-radius:4px;font-weight:bold}
-section{padding:65px 8%}
-h2{font-family:Georgia,serif;font-size:34px;margin-bottom:15px}
-.intro{color:#687368;max-width:650px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:30px}
-.card{padding:28px;background:#f4f8ef;border:1px solid #e5eddd;border-radius:7px}
-.card h3{color:#268400;font-size:21px;margin-bottom:10px}
-.card p{color:#687368;font-size:14px}
-.products{background:#f7f9f4}
-.story{background:#173b20;color:white}
-.story p{color:#e1ebdf;max-width:700px}
-footer{background:#102b18;color:white;text-align:center;padding:35px 15px;font-size:13px}
-@media(max-width:600px){header{justify-content:center;gap:12px}nav{text-align:center}.hero{padding:75px 7%}section{padding:50px 7%}}
+:root{--green:#237d27;--dark:#123d20;--lime:#8ad635;--gold:#c79a35;--cream:#f8f8f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#243126;background:#fff}
+header{background:#fff;padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #eee}
+.logo{font-size:22px;font-weight:800;color:var(--green)}
+.logo span{color:var(--gold)}
+nav a{color:var(--dark);text-decoration:none;margin:0 9px;font-size:14px;font-weight:bold}
+.hero{padding:85px 7%;background:linear-gradient(110deg,rgba(12,55,24,.94),rgba(35,125,39,.78)),url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600') center/cover;color:white}
+.hero h1{font-size:clamp(36px,6vw,62px);max-width:720px;margin:0 0 18px}
+.hero p{font-size:18px;line-height:1.7;max-width:580px}
+.btn{display:inline-block;background:var(--gold);color:#fff;padding:14px 23px;border-radius:5px;text-decoration:none;font-weight:bold;margin-top:15px}
+section{padding:65px 7%}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{font-size:32px;color:var(--dark);margin-bottom:10px}
+.heading p{color:#69766b}
+.about{background:var(--cream);text-align:center}
+.about p{max-width:800px;margin:auto;line-height:1.9}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:23px}
+.product{border:1px solid #e9eee7;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 5px 18px #00000009}
+.product img{width:100%;height:190px;object-fit:cover;background:#edf2e8}
+.product-content{padding:18px}
+.product h3{color:var(--dark);margin:0 0 9px}
+.product p{color:#657067;font-size:14px;line-height:1.6;min-height:42px}
+.price{font-weight:bold;color:var(--green)}
+.order{display:block;text-align:center;background:var(--green);color:white;text-decoration:none;padding:12px;border-radius:5px;margin-top:14px;font-weight:bold}
+.values{background:var(--dark);color:white;text-align:center}
+.values h2{color:#fff}
+.values p{max-width:750px;margin:auto;line-height:1.8}
+.contact{background:var(--cream);text-align:center}
+footer{background:#102f19;color:#fff;text-align:center;padding:28px 15px;line-height:1.8}
+footer a{color:#bce98b}
+@media(max-width:600px){header{justify-content:center}nav{text-align:center;line-height:2.4}.hero{padding:65px 7%}section{padding:48px 6%}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">GOU LAKAY PRODUCTION</div>
+<div class="logo">GOU LAKAY <span>PRODUCTION</span></div>
 <nav>
 <a href="#accueil">Accueil</a>
-<a href="#mission">Mission</a>
+<a href="#apropos">Notre histoire</a>
 <a href="#produits">Produits</a>
 <a href="#contact">Contact</a>
 </nav>
@@ -43,51 +54,84 @@ footer{background:#102b18;color:white;text-align:center;padding:35px 15px;font-s
 
 <main>
 <section class="hero" id="accueil">
-<p><strong>FIERTÉ LOCALE · SAVOIR-FAIRE HAÏTIEN</strong></p>
-<h1>Les saveurs de chez nous, <span>avec authenticité.</span></h1>
-<p>Nous transformons les richesses agricoles haïtiennes en produits savoureux et authentiques.</p>
+<p>LE SAVOIR-FAIRE AGRICOLE HAÏTIEN</p>
+<h1>Le goût authentique d’Haïti.</h1>
+<p>Nous transformons les richesses de notre terroir en produits locaux de qualité, avec passion, savoir-faire et engagement.</p>
 <a class="btn" href="#produits">Découvrir nos produits</a>
 </section>
 
-<section id="mission">
-<h2>Notre mission</h2>
-<p class="intro">Valoriser les produits agricoles locaux, réduire le gaspillage, encourager la consommation locale et créer des opportunités pour les jeunes.</p>
-<div class="grid">
-<div class="card"><h3>Valoriser</h3><p>Mettre en valeur les richesses de notre terroir.</p></div>
-<div class="card"><h3>Transformer</h3><p>Produire des aliments locaux avec soin.</p></div>
-<div class="card"><h3>Développer</h3><p>Participer au développement économique haïtien.</p></div>
+<section class="about" id="apropos">
+<div class="heading"><h2>Notre engagement</h2></div>
+<p>Gou Lakay Production est une entreprise agro-industrielle haïtienne engagée dans la valorisation des produits agricoles locaux. Notre mission est de réduire le gaspillage, encourager la consommation locale et contribuer à la création d'opportunités pour la jeunesse haïtienne.</p>
+</section>
+
+<section id="produits">
+<div class="heading">
+<h2>Notre catalogue</h2>
+<p>Des saveurs authentiques, issues du savoir-faire local.</p>
+</div>
+<div class="products">
+<article class="product">
+<img src="https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=700" alt="Beurre de cacahuètes">
+<div class="product-content"><h3>Mamba classique</h3><p>Préparé avec sucre, sel et piment.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20le%20Mamba%20classique.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=700" alt="Mamba">
+<div class="product-content"><h3>Mamba léger</h3><p>Avec sel et une légère touche de piment.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20le%20Mamba%20leger.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=700" alt="Pistaches">
+<div class="product-content"><h3>Mamba 100 % pistache</h3><p>Nature, sans autres ingrédients. Sur commande.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20le%20Mamba%20100%25%20pistache.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700" alt="Confiture">
+<div class="product-content"><h3>Confiture de goyave</h3><p>Une saveur fruitée et authentique.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20la%20confiture%20de%20goyave.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700" alt="Confiture">
+<div class="product-content"><h3>Confiture de papaye</h3><p>La douceur d'un fruit tropical.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20la%20confiture%20de%20papaye.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700" alt="Confiture">
+<div class="product-content"><h3>Confiture de grenadia</h3><p>Une expérience délicieusement tropicale.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20la%20confiture%20de%20grenadia.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700" alt="Confiture">
+<div class="product-content"><h3>Confiture d'ananas</h3><p>Le goût généreux de l'ananas.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20la%20confiture%20d%27ananas.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700" alt="Confiture">
+<div class="product-content"><h3>Confiture de chadèque</h3><p>Une spécialité aux notes délicates.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20la%20confiture%20de%20chadeque.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700" alt="Café haïtien">
+<div class="product-content"><h3>Café haïtien</h3><p>Le caractère et l'arôme du café local.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20du%20cafe%20haitien.">Commander</a></div>
+</article>
+<article class="product">
+<img src="https://images.unsplash.com/photo-1546173159-315724a31696?w=700" alt="Jus naturel">
+<div class="product-content"><h3>Jus naturels</h3><p>Des boissons aux saveurs naturelles.</p><div class="price">Prix : sur demande</div><a class="order" href="https://wa.me/50940622865?text=Bonjour%2C%20je%20souhaite%20commander%20des%20jus%20naturels.">Commander</a></div>
+</article>
 </div>
 </section>
 
-<section class="products" id="produits">
-<h2>Nos produits</h2>
-<p class="intro">Découvrez les saveurs authentiques de Gou Lakay Production.</p>
-<div class="grid">
-<div class="card"><h3>Mamba</h3><p>Sucre, sel et piment ; sel et léger piment ; pistache uniquement sur commande.</p></div>
-<div class="card"><h3>Confitures</h3><p>Goyave, papaye, grenadia, ananas et chadèque.</p></div>
-<div class="card"><h3>Café haïtien</h3><p>Une saveur authentique issue de notre terroir.</p></div>
-<div class="card"><h3>Jus naturels</h3><p>Des boissons naturelles et rafraîchissantes.</p></div>
-</div>
+<section class="values">
+<h2>Valoriser le terroir. Construire l'avenir.</h2>
+<p>Nous croyons au potentiel de l'agriculture haïtienne et à la force de la production locale. Chaque produit est une occasion de faire rayonner le goût d'Haïti.</p>
 </section>
 
-<section class="story">
-<h2>Produire local. Consommer local.</h2>
-<p>Nous croyons au potentiel agricole d'Haïti et à la force de l'entrepreneuriat des jeunes. Ensemble, valorisons nos ressources.</p>
-</section>
-
-<section id="contact">
-<h2>Contactez-nous</h2>
-<p class="intro">Morne-Rouge, Plaine du Nord, Haïti.</p>
-<p>Téléphone : +509 4062-2865 / 4347-5319</p>
-<p>Email : goulakayproduction@gmail.com</p>
-<a class="btn" href="https://wa.me/50940622865">Commander sur WhatsApp</a>
+<section class="contact" id="contact">
+<div class="heading"><h2>Contactez-nous</h2><p>Une commande, une question ou un partenariat ? Notre équipe est à votre écoute.</p></div>
+<p><strong>Téléphone :</strong> +509 4062-2865 / +509 4347-5319</p>
+<p><strong>Email :</strong> goulakayproduction@gmail.com</p>
+<p><strong>Adresse :</strong> Morne-Rouge, Plaine du Nord, Haïti</p>
+<a class="btn" href="https://wa.me/50940622865">Nous contacter sur WhatsApp</a>
 </section>
 </main>
 
 <footer>
-<strong>GOU LAKAY PRODUCTION</strong>
-<p>Le goût authentique d'Haïti.</p>
-<p>© 2026 Tous droits réservés.</p>
+<strong>GOU LAKAY PRODUCTION</strong><br>
+Le goût authentique d’Haïti.<br>
+© 2026 Gou Lakay Production. Tous droits réservés.
 </footer>
 </body>
 </html>
