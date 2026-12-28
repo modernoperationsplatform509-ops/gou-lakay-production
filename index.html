@@ -242,7 +242,9 @@ Le goût authentique d’Haïti.<br>
 <label>Stock disponible</label>
 <input id="glStock" type="number">
 
-<button onclick="glSave()">Enregistrer les modifications</button>
+<h3>Photo individuelle du produit</h3>
+<input id="glPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+<button onclick="glUpload()">Enregistrer la photo</button>
 </div>
 <p id="glMessage"></p>
 </section>
@@ -329,6 +331,26 @@ if(e2){m.textContent="Erreur variante : "+e2.message;return;}
 
 m.textContent="Modifications enregistrées avec succès !";
 }
+  async function glUpload(){
+const m=document.getElementById("glMessage");
+if(!glSelected){m.textContent="Choisis d'abord une variété.";return;}
+const file=document.getElementById("glPhoto").files[0];
+if(!file){m.textContent="Choisis une photo.";return;}
+if(file.size>5*1024*1024){m.textContent="Maximum 5 Mo.";return;}
+
+m.textContent="Envoi de la photo...";
+const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+const {error:u}=await glDB.storage.from("product-images").upload(path,file);
+if(u){m.textContent="Erreur : "+u.message;return;}
+
+const url=glDB.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+const {error}=await glDB.from("product_variants")
+.update({image_url:url}).eq("id",glSelected.v.id);
+
+if(error){m.textContent="Erreur : "+error.message;return;}
+m.textContent="Photo enregistrée avec succès !";
+  }
   </script>
 </body>
 </html>
