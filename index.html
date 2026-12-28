@@ -171,7 +171,7 @@ Le goût authentique d’Haïti.<br>
           card.className = 'product';
 
           const img = document.createElement('img');
-          img.src = product.image_url || images[product.slug] || images.mamba;
+          img.src = variant.image_url || product.image_url || images[product.slug] || images.mamba;
           img.alt = product.name_fr;
           img.loading = 'lazy';
 
