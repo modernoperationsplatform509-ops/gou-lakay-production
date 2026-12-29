@@ -330,6 +330,9 @@ Le goût authentique d’Haïti.<br>
 <input id="glPhoto" type="file" accept="image/jpeg,image/png,image/webp">
   <button onclick="glUpload()">Enregistrer la photo</button>
 <button onclick="glSave()">Enregistrer les modifications</button>
+  <button onclick="glDeactivateProduct()" style="background:#a66b20">
+Masquer ce produit du catalogue
+</button>
 </div>
 <p id="glMessage"></p>
 </section>
@@ -507,6 +510,19 @@ option.textContent=data.name_fr;
 select.appendChild(option);
 select.value=data.id;
 }
+  }
+  async function glDeactivateProduct(){
+const m=document.getElementById("glMessage");
+if(!glSelected){m.textContent="Choisis un produit.";return;}
+if(!confirm("Masquer ce produit du catalogue ?"))return;
+
+const {error}=await glDB.from("products")
+.update({is_active:false})
+.eq("id",glSelected.p.id);
+
+if(error){m.textContent="Erreur : "+error.message;return;}
+
+m.textContent="Produit masqué du catalogue avec succès.";
   }
   async function glUpload(){
 const m=document.getElementById("glMessage");
