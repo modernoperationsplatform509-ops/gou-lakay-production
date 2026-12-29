@@ -465,6 +465,49 @@ if(error){m.textContent="Erreur : "+error.message;return;}
 
 m.textContent="Variété ajoutée avec succès ! Actualise la page pour la retrouver.";
   }
+  async function glAddProduct(){
+const m=document.getElementById("glMessage");
+const name=document.getElementById("glProductName").value.trim();
+const desc=document.getElementById("glProductDesc").value.trim();
+
+if(!name){
+m.textContent="Saisis le nom du produit.";
+return;
+}
+
+const slug=name.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.toLowerCase()
+.replace(/[^a-z0-9]+/g,"-")
+.replace(/^-|-$/g,"")+"-"+Date.now().toString().slice(-5);
+
+m.textContent="Enregistrement en cours...";
+
+const {data,error}=await glDB.from("products").insert({
+slug:slug,
+name_fr:name,
+description_fr:desc,
+is_active:true
+}).select().single();
+
+if(error){
+m.textContent="Erreur : "+error.message;
+return;
+}
+
+m.textContent="Produit ajouté avec succès ! Ajoute maintenant sa première variété.";
+document.getElementById("glProductName").value="";
+document.getElementById("glProductDesc").value="";
+
+const select=document.getElementById("glNewProduct");
+if(select){
+const option=document.createElement("option");
+option.value=data.id;
+option.textContent=data.name_fr;
+select.appendChild(option);
+select.value=data.id;
+}
+  }
   async function glUpload(){
 const m=document.getElementById("glMessage");
 if(!glSelected){m.textContent="Choisis d'abord une variété.";return;}
