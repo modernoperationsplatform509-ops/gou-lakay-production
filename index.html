@@ -463,77 +463,226 @@ format_label:format,
 price_htg:htg===""?null:Number(htg),
 price_usd:usd===""?null:Number(usd),
 stock_quantity:stock===""?0:Number(stock),
-is_active:true
-}).select().single();
 
-if(error){m.textContent="ID : "+user.id+" | Erreur : "+error.message;return;}
+function glBuildSelectors(){
+  const variantSel=document.getElementById("glVariant");
+  const photoSel=document.getElementById("glPhotoVariant");
+  const productSel=document.getElementById("glNewProduct");
 
-m.textContent="Variété ajoutée avec succès ! Actualise la page pour la retrouver.";
+  variantSel.innerHTML='<option value="">Choisir un produit</option>';
+  photoSel.innerHTML='<option value="">Choisir un produit</option>';
+  productSel.innerHTML='<option value="">Choisir un produit</option>';
+
+  glProducts.forEach(p=>{
+    const po=document.createElement("option");
+    po.value=p.id;
+    po.textContent=p.name_fr;
+    productSel.appendChild(po);
+
+    (p.product_variants||[]).forEach(v=>{
+      const label=p.name_fr+" — "+v.format_label;
+
+      [variantSel,photoSel].forEach(sel=>{
+        const o=document.createElement("option");
+        o.value=v.id;
+        o.textContent=label;
+        sel.appendChild(o);
+      });
+    });
+  });
+}
+
+function glLoadFields(){
+  const id=document.getElementById("glVariant").value;
+  glSelected=null;
+
+  for(const p of glProducts){
+    const v=(p.product_variants||[]).find(x=>x.id===id);
+    if(v){glSelected={p,v};break;}
   }
-  async function glAddProduct(){
-const m=document.getElementById("glMessage");
-const name=document.getElementById("glProductName").value.trim();
-const desc=document.getElementById("glProductDesc").value.trim();
 
-if(!name){
-m.textContent="Saisis le nom du produit.";
-return;
+  if(!glSelected)return;
+
+  document.getElementById("glName").value=glSelected.p.name_fr||"";
+  document.getElementById("glDescription").value=glSelected.p.description_fr||"";
+  document.getElementById("glFormat").value=glSelected.v.format_label||"";
+  document.getElementById("glHTG").value=glSelected.v.price_htg??"";
+  document.getElementById("glUSD").value=glSelected.v.price_usd??"";
+  document.getElementById("glStock").value=glSelected.v.stock_quantity??0;
 }
 
-const slug=name.normalize("NFD")
-.replace(/[\u0300-\u036f]/g,"")
-.toLowerCase()
-.replace(/[^a-z0-9]+/g,"-")
-.replace(/^-|-$/g,"")+"-"+Date.now().toString().slice(-5);
-
-m.textContent="Enregistrement en cours...";
-
-const {data,error}=await glDB.from("products").insert({
-slug:slug,
-name_fr:name,
-description_fr:desc,
-is_active:true
-}).select().single();
-
-if(error){
-m.textContent="Erreur : "+error.message;
-return;
-}
-
-m.textContent="Produit ajouté avec succès ! Ajoute maintenant sa première variété.";
-document.getElementById("glProductName").value="";
-document.getElementById("glProductDesc").value="";
-
-const select=document.getElementById("glNewProduct");
-if(select){
-const option=document.createElement("option");
-option.value=data.id;
-option.textContent=data.name_fr;
-select.appendChild(option);
-select.value=data.id;
-}
-  }
-  async function glDeactivateProduct(){
-  const {data,error}=await glDB.auth.getUser();
+async function glSave(){
   const m=document.getElementById("glMessage");
-  m.textContent=error ? error.message :
-    "ID SESSION : "+(data.user?.id || "AUCUN");
-  }{const {data:{user}} = await glDB.auth.getUser();
-document.getElementById("glMessage").textContent =
-"ID connecté : " + (user?.id || "Aucun utilisateur");
-if (!user) return;
-const m=document.getElementById("glMessage");
-if(!glSelected){m.textContent="Choisis un produit.";return;}
-if(!confirm("Masquer ce produit du catalogue ?"))return;
-
-const {error}=await glDB.from("products")
-.update({is_active:false})
-.eq("id",glSelected.p.id);
-
-if(error){m.textContent="Erreur : "+error.message;return;}
-
-m.textContent="Produit masqué du catalogue avec succès.";
+  if(!glSelected){
+    m.textContent="Choisis un produit et une variété.";
+    return;
   }
+
+  const {p,v}=glSelected;
+  const name=document.getElementById("glName").value.trim();
+  const format=document.getElementById("glFormat").value.trim();
+  const description=document.getElementById("glDescription").value.trim();
+  const stock=Number(document.getElementById("glStock").value);
+
+  if(!name||!format){
+    m.textContent="Le nom du produit et de la variété sont obligatoires.";
+    return;
+  }
+  if(!Number.isFinite(stock)||stock<0){
+    m.textContent="Le stock doit être un nombre positif.";
+    return;
+  }
+
+  m.textContent="Enregistrement en cours...";
+
+  const {error:e1}=await glDB.from("products").update({
+    name_fr:name,
+    description_fr:description
+  }).eq("id",p.id);
+
+  if(e1){
+    m.textContent="Erreur produit : "+e1.message;
+    return;
+  }
+
+  const {error:e2}=await glDB.from("product_variants").update({
+    format_label:format,
+    price_htg:document.getElementById("glHTG").value===""?null:Number(document.getElementById("glHTG").value),
+    price_usd:document.getElementById("glUSD").value===""?null:Number(document.getElementById("glUSD").value),
+    stock_quantity:stock
+  }).eq("id",v.id);
+
+  if(e2){
+    m.textContent="Produit enregistré, erreur variété : "+e2.message;
+    return;
+  }
+
+  p.name_fr=name;
+  p.description_fr=description;
+  v.format_label=format;
+  v.price_htg=document.getElementById("glHTG").value===""?null:Number(document.getElementById("glHTG").value);
+  v.price_usd=document.getElementById("glUSD").value===""?null:Number(document.getElementById("glUSD").value);
+  v.stock_quantity=stock;
+
+  glBuildSelectors();
+  document.getElementById("glVariant").value=v.id;
+  document.getElementById("glPhotoVariant").value=v.id;
+
+  m.textContent="Toutes les modifications sont enregistrées !";
+}
+
+async function glAddVariant(){
+  const m=document.getElementById("glMessage");
+  const productId=document.getElementById("glNewProduct").value;
+  const format=document.getElementById("glNewFormat").value.trim();
+  const htg=document.getElementById("glNewHTG").value;
+  const usd=document.getElementById("glNewUSD").value;
+  const stock=document.getElementById("glNewStock").value;
+
+  if(!productId||!format){
+    m.textContent="Choisis un produit et indique la variété.";
+    return;
+  }
+
+  m.textContent="Ajout de la variété...";
+
+  const {data,error}=await glDB.from("product_variants").insert({
+    product_id:productId,
+    format_label:format,
+    price_htg:htg===""?null:Number(htg),
+    price_usd:usd===""?null:Number(usd),
+    stock_quantity:stock===""?0:Number(stock),
+    is_active:true
+  }).select().single();
+
+  if(error){
+    m.textContent="Erreur variété : "+error.message;
+    return;
+  }
+
+  const p=glProducts.find(x=>x.id===productId);
+  if(p){
+    p.product_variants=p.product_variants||[];
+    p.product_variants.push(data);
+  }
+
+  glBuildSelectors();
+  document.getElementById("glVariant").value=data.id;
+  document.getElementById("glPhotoVariant").value=data.id;
+  glLoadFields();
+
+  document.getElementById("glNewFormat").value="";
+  document.getElementById("glNewHTG").value="";
+  document.getElementById("glNewUSD").value="";
+  document.getElementById("glNewStock").value="0";
+
+  m.textContent="Variété ajoutée avec succès !";
+}
+
+async function glAddProduct(){
+  const m=document.getElementById("glMessage");
+  const name=document.getElementById("glProductName").value.trim();
+  const desc=document.getElementById("glProductDesc").value.trim();
+
+  if(!name){
+    m.textContent="Saisis le nom du produit.";
+    return;
+  }
+
+  const slug=name.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-|-$/g,"")+"-"+Date.now().toString().slice(-5);
+
+  m.textContent="Création du produit...";
+
+  const {data,error}=await glDB.from("products").insert({
+    slug,
+    name_fr:name,
+    description_fr:desc,
+    is_active:true
+  }).select().single();
+
+  if(error){
+    m.textContent="Erreur produit : "+error.message;
+    return;
+  }
+
+  data.product_variants=[];
+  glProducts.push(data);
+  glBuildSelectors();
+  document.getElementById("glNewProduct").value=data.id;
+  document.getElementById("glProductName").value="";
+  document.getElementById("glProductDesc").value="";
+
+  m.textContent="Produit créé ! Ajoute maintenant ses variétés.";
+}
+
+async function glDeactivateProduct(){
+  const m=document.getElementById("glMessage");
+
+  if(!glSelected){
+    m.textContent="Choisis un produit.";
+    return;
+  }
+
+  if(!confirm("Masquer ce produit du catalogue ?"))return;
+
+  m.textContent="Masquage en cours...";
+
+  const {error}=await glDB.from("products")
+    .update({is_active:false})
+    .eq("id",glSelected.p.id);
+
+  if(error){
+    m.textContent="Masquage impossible : "+error.message;
+    return;
+  }
+
+  m.textContent="Produit masqué du catalogue.";
+  }
+     
   async function glUpload(){
 const m=document.getElementById("glMessage");
 if(!glSelected){m.textContent="Choisis d'abord une variété.";return;}
