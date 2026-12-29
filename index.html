@@ -511,7 +511,10 @@ select.appendChild(option);
 select.value=data.id;
 }
   }
-  async function glDeactivateProduct(){
+  async function glDeactivateProduct(){const {data:{user}} = await glDB.auth.getUser();
+document.getElementById("glMessage").textContent =
+"ID connecté : " + (user?.id || "Aucun utilisateur");
+if (!user) return;
 const m=document.getElementById("glMessage");
 if(!glSelected){m.textContent="Choisis un produit.";return;}
 if(!confirm("Masquer ce produit du catalogue ?"))return;
