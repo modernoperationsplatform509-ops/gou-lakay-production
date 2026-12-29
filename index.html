@@ -941,5 +941,159 @@ m.textContent="Photo enregistrée avec succès !";
 })();
       </script>
   
+<script>
+(function () {
+  async function glLoadOrderDetails() {
+    const area = document.getElementById("glOrderDetailsList");
+    if (!area) return;
+
+    area.textContent = "Chargement des détails...";
+
+    const { data: orders, error } = await glDB
+      .from("orders")
+      .select("id,order_reference,customer_name,customer_phone,delivery_address,currency,status,payment_status,subtotal,delivery_fee,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      area.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    area.innerHTML = "";
+
+    if (!orders || !orders.length) {
+      area.textContent = "Aucune commande enregistrée.";
+      return;
+    }
+
+    const orderIds = orders.map(o => o.id);
+
+    const { data: items, error: itemError } = await glDB
+      .from("order_items")
+      .select("order_id,variant_id,quantity,unit_price")
+      .in("order_id", orderIds);
+
+    if (itemError) {
+      area.textContent = "Erreur articles : " + itemError.message;
+      return;
+    }
+
+    const variantIds = [...new Set((items || []).map(i => i.variant_id))];
+
+    let variants = [];
+    if (variantIds.length) {
+      const result = await glDB
+        .from("product_variants")
+        .select("id,product_id,format_label")
+        .in("id", variantIds);
+
+      if (result.error) {
+        area.textContent = "Erreur variétés : " + result.error.message;
+        return;
+      }
+      variants = result.data || [];
+    }
+
+    const productIds = [...new Set(variants.map(v => v.product_id))];
+
+    let products = [];
+    if (productIds.length) {
+      const result = await glDB
+        .from("products")
+        .select("id,name_fr")
+        .in("id", productIds);
+
+      if (result.error) {
+        area.textContent = "Erreur produits : " + result.error.message;
+        return;
+      }
+      products = result.data || [];
+    }
+
+    const variantMap = Object.fromEntries(variants.map(v => [v.id, v]));
+    const productMap = Object.fromEntries(products.map(p => [p.id, p.name_fr]));
+
+    orders.forEach(order => {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:16px;margin:14px 0;border:1px solid #82DB27;border-radius:12px;background:white";
+
+      const heading = document.createElement("h3");
+      heading.textContent = order.order_reference || "Commande";
+      card.appendChild(heading);
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Client : " + (order.customer_name || "—") +
+        "\nTéléphone : " + (order.customer_phone || "—") +
+        "\nAdresse : " + (order.delivery_address || "Non renseignée") +
+        "\nStatut : " + (order.status || "—") +
+        "\nPaiement : " + (order.payment_status || "—");
+      info.style.whiteSpace = "pre-line";
+      card.appendChild(info);
+
+      const title = document.createElement("strong");
+      title.textContent = "Produits commandés :";
+      card.appendChild(title);
+
+      const orderItems = (items || []).filter(i => i.order_id === order.id);
+
+      orderItems.forEach(item => {
+        const variant = variantMap[item.variant_id];
+        const productName = variant ? productMap[variant.product_id] : "Produit";
+        const line = document.createElement("p");
+        line.textContent =
+          (productName || "Produit") +
+          " — " + (variant?.format_label || "Variété") +
+          " | Quantité : " + item.quantity;
+        card.appendChild(line);
+      });
+
+      const total = document.createElement("p");
+      total.textContent = Number(order.subtotal || 0) === 0
+        ? "Prix : à confirmer"
+        : "Sous-total : " + order.subtotal + " " + order.currency;
+      card.appendChild(total);
+
+      area.appendChild(card);
+    });
+  }
+
+  function addDetailsPanel() {
+    if (document.getElementById("glOrderDetails")) return;
+
+    const panel = document.getElementById("glPanel");
+    if (!panel) return;
+
+    const section = document.createElement("section");
+    section.id = "glOrderDetails";
+    section.style.cssText = "margin-top:25px;padding:16px;border:1px solid #82DB27;border-radius:14px;background:#f7faef";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Détails complets des commandes";
+
+    const button = document.createElement("button");
+    button.textContent = "Actualiser les détails";
+    button.style.cssText = "padding:12px;background:#249E0F;color:white;border:0;border-radius:8px";
+    button.onclick = glLoadOrderDetails;
+
+    const list = document.createElement("div");
+    list.id = "glOrderDetailsList";
+
+    section.append(heading, button, list);
+    panel.appendChild(section);
+    glLoadOrderDetails();
+  }
+
+  const previousLogin = window.glLogin;
+  if (typeof previousLogin === "function") {
+    window.glLogin = async function () {
+      await previousLogin.apply(this, arguments);
+      addDetailsPanel();
+    };
+  }
+})();
+    </script>
+  
+  
 </body>
 </html>
