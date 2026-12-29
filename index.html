@@ -270,6 +270,16 @@ Le goût authentique d’Haïti.<br>
 <div id="glPanel" hidden>
 <hr>
 <h3>Modifier un produit</h3>
+  <hr>
+<h3>Ajouter un nouveau produit</h3>
+
+<label>Nom du produit</label>
+<input id="glProductName" type="text" placeholder="Ex : Café haïtien">
+
+<label>Description du produit</label>
+<textarea id="glProductDesc" placeholder="Décrire le produit"></textarea>
+
+<button onclick="glAddProduct()">Enregistrer le nouveau produit</button>
 
 <label>Produit et variété</label>
 <select id="glVariant" onchange="glLoadFields()">
