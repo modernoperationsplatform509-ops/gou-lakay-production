@@ -686,5 +686,121 @@ if(error){m.textContent="Erreur : "+error.message;return;}
 m.textContent="Photo enregistrée avec succès !";
   }
   </script>
+  <script>
+(function () {
+  const boxId = "glOrdersAdmin";
+
+  async function glLoadOrders() {
+    const area = document.getElementById("glOrdersList");
+    if (!area) return;
+
+    area.textContent = "Chargement des commandes...";
+
+    const { data, error } = await glDB
+      .from("orders")
+      .select("id,order_reference,customer_name,customer_phone,currency,status,payment_status,subtotal,delivery_fee,created_at")
+      .order("created_at", { ascending: false });
+
+    area.innerHTML = "";
+
+    if (error) {
+      area.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    if (!data || !data.length) {
+      area.textContent = "Aucune commande pour le moment.";
+      return;
+    }
+
+    data.forEach(order => {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:14px;margin:12px 0;border:1px solid #82DB27;border-radius:12px;background:#fff";
+
+      const title = document.createElement("h3");
+      title.textContent = order.order_reference || "Commande";
+      card.appendChild(title);
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Client : " + (order.customer_name || "—") +
+        " | Téléphone : " + (order.customer_phone || "—") +
+        " | Total : " + (Number(order.subtotal || 0) + Number(order.delivery_fee || 0)) +
+        " " + (order.currency || "HTG");
+      card.appendChild(info);
+
+      const status = document.createElement("select");
+      ["received","verification","confirmed","preparing","shipped","out_for_delivery","delivered","cancelled"].forEach(v => {
+        const option = document.createElement("option");
+        option.value = v;
+        option.textContent = v;
+        status.appendChild(option);
+      });
+      status.value = order.status || "received";
+
+      const payment = document.createElement("select");
+      ["unverified","partial","paid","refunded"].forEach(v => {
+        const option = document.createElement("option");
+        option.value = v;
+        option.textContent = v;
+        payment.appendChild(option);
+      });
+      payment.value = order.payment_status || "unverified";
+
+      const save = document.createElement("button");
+      save.textContent = "Enregistrer";
+      save.style.cssText = "padding:10px;margin:10px;background:#249E0F;color:white;border:0;border-radius:8px";
+
+      save.onclick = async () => {
+        save.disabled = true;
+        const { error } = await glDB.from("orders")
+          .update({ status: status.value, payment_status: payment.value })
+          .eq("id", order.id);
+
+        save.disabled = false;
+        alert(error ? "Erreur : " + error.message : "Commande mise à jour !");
+      };
+
+      card.append("Statut : ", status, document.createElement("br"));
+      card.append("Paiement : ", payment, document.createElement("br"), save);
+      area.appendChild(card);
+    });
+  }
+
+  function addOrdersPanel() {
+    if (document.getElementById(boxId)) return;
+
+    const panel = document.getElementById("glPanel");
+    if (!panel) return;
+
+    const section = document.createElement("section");
+    section.id = boxId;
+    section.style.cssText = "margin-top:25px;padding:16px;border:1px solid #82DB27;border-radius:14px;background:#fff";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Gestion des commandes";
+
+    const refresh = document.createElement("button");
+    refresh.textContent = "Actualiser les commandes";
+    refresh.style.cssText = "padding:12px;background:#249E0F;color:white;border:0;border-radius:8px";
+    refresh.onclick = glLoadOrders;
+
+    const list = document.createElement("div");
+    list.id = "glOrdersList";
+
+    section.append(heading, refresh, list);
+    panel.appendChild(section);
+    glLoadOrders();
+  }
+
+  const originalLogin = window.glLogin;
+  if (typeof originalLogin === "function") {
+    window.glLogin = async function () {
+      await originalLogin.apply(this, arguments);
+      addOrdersPanel();
+    };
+  }
+})();
+  </script>
 </body>
 </html>
