@@ -870,8 +870,9 @@ m.textContent="Photo enregistrée avec succès !";
 
     let count = 0;
     (data || []).forEach(product => {
-      if ((product.slug || "").toLowerCase().includes("chokola")) return;
-
+      const slug = (product.slug || "").toLowerCase();
+const productName = (product.name_fr || "").toLowerCase();
+if (slug.includes("chokola") || slug.includes("jus-naturels") || productName.includes("jus naturels")) return;
       (product.product_variants || []).forEach(variant => {
         if (!variant.is_active) return;
         const option = document.createElement("option");
