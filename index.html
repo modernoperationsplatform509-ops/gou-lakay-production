@@ -241,6 +241,27 @@ Le goût authentique d’Haïti.<br>
 
 <label>Stock disponible</label>
 <input id="glStock" type="number">
+  <hr>
+<h3>Ajouter une variété</h3>
+
+<label>Produit concerné</label>
+<select id="glNewProduct">
+<option value="">Choisir un produit</option>
+</select>
+
+<label>Nom de la variété / format</label>
+<input id="glNewFormat" type="text" placeholder="Ex : Goyave 14 oz">
+
+<label>Prix en gourdes</label>
+<input id="glNewHTG" type="number">
+
+<label>Prix en dollars</label>
+<input id="glNewUSD" type="number" step="0.01">
+
+<label>Stock initial</label>
+<input id="glNewStock" type="number" value="0">
+
+<button onclick="glAddVariant()">Ajouter la variété</button>
 
 <h3>Photo individuelle du produit</h3>
   <label>Choisir le produit ou la variété à photographier</label>
