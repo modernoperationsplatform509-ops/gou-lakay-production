@@ -1233,7 +1233,23 @@ area.appendChild(card);
     const date = document.createElement("p");
     date.textContent = "Date : " + new Date(order.created_at).toLocaleString("fr-FR");
 
-    card.append(ref, status, payment, date);
+    const subtotal = Number(order.subtotal || 0);
+const delivery = Number(order.delivery_fee || 0);
+const currency = order.currency || "HTG";
+
+const price = document.createElement("p");
+price.textContent = "Sous-total : " +
+  (subtotal > 0 ? subtotal.toLocaleString("fr-FR") + " " + currency : "À confirmer");
+
+const deliveryText = document.createElement("p");
+deliveryText.textContent = "Frais de livraison : " +
+  delivery.toLocaleString("fr-FR") + " " + currency;
+
+const total = document.createElement("h3");
+total.textContent = "Total à payer : " +
+  (subtotal > 0 ? (subtotal + delivery).toLocaleString("fr-FR") + " " + currency : "À confirmer");
+
+card.append(ref, status, payment, date, price, deliveryText, total);
     resultBox.replaceChildren(card);
   });
 })();
