@@ -775,6 +775,39 @@ m.textContent="Photo enregistrée avec succès !";
       card.append("Paiement : ", payment, document.createElement("br"), save);
       area.appendChild(card);
     });
+    const whatsapp = document.createElement("button");
+whatsapp.textContent = "Notifier le client sur WhatsApp";
+whatsapp.style.cssText = "padding:12px;margin:8px;background:#249E0F;color:white;border:0;border-radius:8px";
+
+whatsapp.onclick = () => {
+  const phone = (order.customer_phone || "").replace(/\D/g, "");
+  if (!phone) {
+    alert("Numéro du client introuvable.");
+    return;
+  }
+
+  const statusNames = {
+    received: "Reçue",
+    verification: "En vérification",
+    confirmed: "Confirmée",
+    preparing: "En préparation",
+    shipped: "Expédiée",
+    out_for_delivery: "En cours de livraison",
+    delivered: "Livrée",
+    cancelled: "Annulée"
+  };
+
+  const message = "Bonjour " + order.customer_name +
+    ", votre commande " + order.order_reference +
+    " chez Gou Lakay Production est maintenant : " +
+    (statusNames[status.value] || status.value) +
+    ". Merci de votre confiance !";
+
+  window.open("https://wa.me/" + phone +
+    "?text=" + encodeURIComponent(message), "_blank");
+};
+
+card.appendChild(whatsapp);
   }
 
   function addOrdersPanel() {
