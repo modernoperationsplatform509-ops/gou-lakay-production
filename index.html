@@ -1095,5 +1095,91 @@ m.textContent="Photo enregistrée avec succès !";
     </script>
   
   
+<script>
+(function () {
+  const section = document.createElement("section");
+  section.id = "glTrackOrder";
+  section.style.cssText = "max-width:850px;margin:25px auto;padding:22px;background:#fff;border:1px solid #82DB27;border-radius:16px";
+
+  section.innerHTML = `
+    <h2 style="color:#249E0F">Suivre ma commande</h2>
+    <p>Entrez la référence reçue après votre commande et le numéro de téléphone utilisé.</p>
+    <form id="glTrackForm">
+      <label>Référence de commande</label>
+      <input id="glTrackRef" required placeholder="Ex. GLP-20261228-ABC123" style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box">
+      <label>Numéro de téléphone</label>
+      <input id="glTrackPhone" required placeholder="+509..." style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box">
+      <button type="submit" style="width:100%;padding:13px;background:#249E0F;color:white;border:0;border-radius:9px;font-weight:bold">Vérifier ma commande</button>
+    </form>
+    <div id="glTrackResult" style="margin-top:15px"></div>
+  `;
+
+  const orderSection = document.getElementById("glPublicOrder");
+  if (orderSection) orderSection.insertAdjacentElement("afterend", section);
+  else document.querySelector("main")?.appendChild(section);
+
+  const labels = {
+    received: "Commande reçue",
+    verification: "En vérification",
+    confirmed: "Confirmée",
+    preparing: "En préparation",
+    shipped: "Expédiée",
+    out_for_delivery: "En cours de livraison",
+    delivered: "Livrée",
+    cancelled: "Annulée"
+  };
+
+  document.getElementById("glTrackForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const resultBox = document.getElementById("glTrackResult");
+    resultBox.textContent = "Recherche de votre commande...";
+
+    const reference = document.getElementById("glTrackRef").value.trim();
+    const phone = document.getElementById("glTrackPhone").value.trim();
+
+    const { data, error } = await glDB.rpc("track_public_order", {
+      p_order_reference: reference,
+      p_customer_phone: phone
+    });
+
+    if (error) {
+      resultBox.textContent = "Impossible de vérifier la commande. Réessayez plus tard.";
+      return;
+    }
+
+    if (!data || !data.length) {
+      resultBox.textContent = "Aucune commande trouvée. Vérifiez votre référence et votre téléphone.";
+      return;
+    }
+
+    const order = data[0];
+    const card = document.createElement("div");
+    card.style.cssText = "padding:15px;background:#f3f8ed;border-radius:10px";
+
+    const ref = document.createElement("h3");
+    ref.textContent = "Commande " + order.order_reference;
+
+    const status = document.createElement("p");
+    status.textContent = "État : " + (labels[order.status] || order.status);
+
+    const paymentLabels = {
+      unverified: "Paiement à vérifier",
+      partial: "Paiement partiel",
+      paid: "Payée",
+      refunded: "Remboursée"
+    };
+
+    const payment = document.createElement("p");
+    payment.textContent = "Paiement : " + (paymentLabels[order.payment_status] || order.payment_status);
+
+    const date = document.createElement("p");
+    date.textContent = "Date : " + new Date(order.created_at).toLocaleString("fr-FR");
+
+    card.append(ref, status, payment, date);
+    resultBox.replaceChildren(card);
+  });
+})();
+</script>
+  
 </body>
 </html>
