@@ -1060,10 +1060,57 @@ if (slug.includes("chokola") || slug.includes("jus-naturels") || productName.inc
       });
 
       const total = document.createElement("p");
-      total.textContent = Number(order.subtotal || 0) === 0
-        ? "Prix : à confirmer"
-        : "Sous-total : " + order.subtotal + " " + order.currency;
-      card.appendChild(total);
+const fee = Number(order.delivery_fee || 0);
+const subtotal = Number(order.subtotal || 0);
+
+total.textContent = "Sous-total : " +
+  (subtotal > 0 ? subtotal : "À confirmer") +
+  " " + order.currency +
+  " | Livraison : " + fee + " " + order.currency +
+  " | Total : " + (subtotal > 0 ? subtotal + fee : "À confirmer");
+
+card.appendChild(total);
+
+const feeLabel = document.createElement("label");
+feeLabel.textContent = "Frais de livraison (" + order.currency + ")";
+card.appendChild(feeLabel);
+
+const feeInput = document.createElement("input");
+feeInput.type = "number";
+feeInput.min = "0";
+feeInput.step = "0.01";
+feeInput.value = fee;
+feeInput.style.cssText = "width:100%;padding:12px;margin:8px 0";
+card.appendChild(feeInput);
+
+const feeButton = document.createElement("button");
+feeButton.textContent = "Enregistrer les frais";
+feeButton.style.cssText = "padding:12px;background:#249E0F;color:white;border:0;border-radius:8px";
+
+feeButton.onclick = async () => {
+  const amount = Number(feeInput.value);
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    alert("Montant invalide.");
+    return;
+  }
+
+  const { error } = await glDB
+    .from("orders")
+    .update({ delivery_fee: amount })
+    .eq("id", order.id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Frais de livraison enregistrés !");
+  glLoadOrderDetails();
+};
+
+card.appendChild(feeButton);
+area.appendChild(card);
 
       area.appendChild(card);
     });
