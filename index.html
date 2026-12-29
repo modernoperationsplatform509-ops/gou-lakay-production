@@ -380,6 +380,32 @@ if(e2){m.textContent="Erreur variante : "+e2.message;return;}
 
 m.textContent="Modifications enregistrées avec succès !";
 }
+  async function glAddVariant(){
+const m=document.getElementById("glMessage");
+const productId=document.getElementById("glNewProduct").value;
+const format=document.getElementById("glNewFormat").value.trim();
+const htg=document.getElementById("glNewHTG").value;
+const usd=document.getElementById("glNewUSD").value;
+const stock=document.getElementById("glNewStock").value;
+
+if(!productId){m.textContent="Choisis un produit.";return;}
+if(!format){m.textContent="Indique la variété.";return;}
+
+m.textContent="Ajout en cours...";
+
+const {data,error}=await glDB.from("product_variants").insert({
+product_id:productId,
+format_label:format,
+price_htg:htg===""?null:Number(htg),
+price_usd:usd===""?null:Number(usd),
+stock_quantity:stock===""?0:Number(stock),
+is_active:true
+}).select().single();
+
+if(error){m.textContent="Erreur : "+error.message;return;}
+
+m.textContent="Variété ajoutée avec succès ! Actualise la page pour la retrouver.";
+  }
   async function glUpload(){
 const m=document.getElementById("glMessage");
 if(!glSelected){m.textContent="Choisis d'abord une variété.";return;}
