@@ -301,6 +301,15 @@ const {data,error:e}=await glDB.from("products")
 if(e){m.textContent=e.message;return;}
 
 glProducts=data;
+  const newProductSel=document.getElementById("glNewProduct");
+newProductSel.innerHTML='<option value="">Choisir un produit</option>';
+
+data.forEach(p=>{
+const option=document.createElement("option");
+option.value=p.id;
+option.textContent=p.name_fr;
+newProductSel.appendChild(option);
+});
 const sel=document.getElementById("glVariant");
 sel.innerHTML='<option value="">Choisir un produit</option>';
 
