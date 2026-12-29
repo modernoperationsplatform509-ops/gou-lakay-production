@@ -802,5 +802,144 @@ m.textContent="Photo enregistrée avec succès !";
   }
 })();
   </script>
+  
+<script>
+(function () {
+  const section = document.createElement("section");
+  section.id = "glPublicOrder";
+  section.style.cssText = "max-width:850px;margin:35px auto;padding:22px;background:#f7faef;border:1px solid #82DB27;border-radius:16px";
+
+  section.innerHTML = `
+    <h2 style="color:#249E0F">Passer une commande</h2>
+    <p>Remplissez ce formulaire. Notre équipe vous contactera pour confirmer le prix et la livraison.</p>
+    <form id="glOrderForm">
+      <label>Nom complet</label>
+      <input id="glOrderName" required maxlength="120" placeholder="Votre nom" style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box">
+      <label>Téléphone WhatsApp</label>
+      <input id="glOrderPhone" required maxlength="30" placeholder="+509..." style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box">
+      <label>Adresse de livraison</label>
+      <textarea id="glOrderAddress" required maxlength="500" placeholder="Votre adresse complète" style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box"></textarea>
+      <label>Devise souhaitée</label>
+      <select id="glOrderCurrency" style="width:100%;padding:12px;margin:7px 0 14px">
+        <option value="HTG">Gourdes (HTG)</option>
+        <option value="USD">Dollars américains (USD)</option>
+      </select>
+      <label>Produit et variété</label>
+      <select id="glOrderVariant" required style="width:100%;padding:12px;margin:7px 0 14px">
+        <option value="">Chargement des produits...</option>
+      </select>
+      <label>Quantité</label>
+      <input id="glOrderQuantity" type="number" min="1" max="50" value="1" required style="width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box">
+      <p style="font-size:13px">Le prix et les frais de livraison seront confirmés par notre équipe avant validation définitive.</p>
+      <button id="glOrderSubmit" type="submit" style="width:100%;padding:14px;background:#249E0F;color:white;border:0;border-radius:9px;font-weight:bold">Envoyer ma commande</button>
+      <p id="glOrderMessage" style="font-weight:bold"></p>
+      <div id="glOrderWhatsApp"></div>
+    </form>
+  `;
+
+  const productsSection = document.getElementById("produits");
+  if (productsSection) productsSection.insertAdjacentElement("afterend", section);
+  else document.querySelector("main")?.appendChild(section);
+
+  const variantSelect = document.getElementById("glOrderVariant");
+  const message = document.getElementById("glOrderMessage");
+
+  async function loadVariants() {
+    const { data, error } = await glDB
+      .from("products")
+      .select("id,slug,name_fr,is_active,product_variants(id,format_label,is_active)")
+      .eq("is_active", true);
+
+    variantSelect.innerHTML = "";
+
+    if (error) {
+      variantSelect.innerHTML = '<option value="">Chargement impossible</option>';
+      message.textContent = "Erreur de chargement : " + error.message;
+      return;
+    }
+
+    let count = 0;
+    (data || []).forEach(product => {
+      if ((product.slug || "").toLowerCase().includes("chokola")) return;
+
+      (product.product_variants || []).forEach(variant => {
+        if (!variant.is_active) return;
+        const option = document.createElement("option");
+        option.value = variant.id;
+        option.textContent = product.name_fr + " — " + variant.format_label;
+        variantSelect.appendChild(option);
+        count++;
+      });
+    });
+
+    if (!count) {
+      variantSelect.innerHTML = '<option value="">Aucun produit disponible</option>';
+    }
+  }
+
+  loadVariants();
+
+  document.getElementById("glOrderForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("glOrderSubmit");
+    const whatsapp = document.getElementById("glOrderWhatsApp");
+
+    button.disabled = true;
+    message.textContent = "Envoi de votre commande...";
+    whatsapp.innerHTML = "";
+
+    const customerName = document.getElementById("glOrderName").value.trim();
+    const customerPhone = document.getElementById("glOrderPhone").value.trim();
+    const address = document.getElementById("glOrderAddress").value.trim();
+    const currency = document.getElementById("glOrderCurrency").value;
+    const variantId = variantSelect.value;
+    const quantity = Number(document.getElementById("glOrderQuantity").value);
+
+    if (!variantId || !Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+      message.textContent = "Vérifiez le produit et la quantité.";
+      button.disabled = false;
+      return;
+    }
+
+    const { data, error } = await glDB.rpc("create_public_order", {
+      p_customer_name: customerName,
+      p_customer_phone: customerPhone,
+      p_delivery_address: address,
+      p_currency: currency,
+      p_variant_id: variantId,
+      p_quantity: quantity
+    });
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Commande non envoyée : " + error.message;
+      return;
+    }
+
+    message.textContent = "Commande enregistrée ! Référence : " + data;
+
+    const text = "Bonjour Gou Lakay Production. Ma commande " + data +
+      ". Nom : " + customerName +
+      ". Téléphone : " + customerPhone +
+      ". Adresse : " + address +
+      ". Quantité : " + quantity +
+      ". Devise : " + currency +
+      ". Merci de confirmer le prix.";
+
+    const link = document.createElement("a");
+    link.href = "https://wa.me/50940622865?text=" + encodeURIComponent(text);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Confirmer aussi sur WhatsApp";
+    link.style.cssText = "display:inline-block;margin-top:12px;padding:12px;background:#249E0F;color:white;border-radius:8px;text-decoration:none";
+    whatsapp.appendChild(link);
+
+    document.getElementById("glOrderForm").reset();
+  });
+})();
+      </script>
+  
 </body>
 </html>
