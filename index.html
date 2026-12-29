@@ -464,7 +464,7 @@ stock_quantity:stock===""?0:Number(stock),
 is_active:true
 }).select().single();
 
-if(error){m.textContent="Erreur : "+error.message;return;}
+if(error){m.textContent="ID : "+user.id+" | Erreur : "+error.message;return;}
 
 m.textContent="Variété ajoutée avec succès ! Actualise la page pour la retrouver.";
   }
