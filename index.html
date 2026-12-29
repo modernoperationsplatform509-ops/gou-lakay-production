@@ -511,7 +511,12 @@ select.appendChild(option);
 select.value=data.id;
 }
   }
-  async function glDeactivateProduct(){const {data:{user}} = await glDB.auth.getUser();
+  async function glDeactivateProduct(){
+  const {data,error}=await glDB.auth.getUser();
+  const m=document.getElementById("glMessage");
+  m.textContent=error ? error.message :
+    "ID SESSION : "+(data.user?.id || "AUCUN");
+  }{const {data:{user}} = await glDB.auth.getUser();
 document.getElementById("glMessage").textContent =
 "ID connecté : " + (user?.id || "Aucun utilisateur");
 if (!user) return;
