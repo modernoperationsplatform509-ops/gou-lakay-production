@@ -241,13 +241,23 @@ Le goût authentique d’Haïti.<br>
           if (variant.price_usd !== null) prices.push(variant.price_usd + ' USD');
           price.textContent = prices.length ? prices.join(' / ') : 'Prix : sur demande';
 
-          const order = document.createElement('a');
-          order.className = 'order';
-          order.textContent = 'Commander sur WhatsApp';
-          order.href = 'https://wa.me/50940622865?text=' +
-            encodeURIComponent('Bonjour, je souhaite commander ' + product.name_fr + ' - ' + variant.format_label);
+          const isJuice = (product.slug || '').toLowerCase().includes('jus-naturels') ||
+  (product.name_fr || '').toLowerCase().includes('jus naturels');
 
-          content.append(title, description, price, order);
+let order = null;
+
+if (isJuice) {
+  price.textContent = 'Vente sur place uniquement';
+} else {
+  order = document.createElement('a');
+  order.className = 'order';
+  order.textContent = 'Commander sur WhatsApp';
+  order.href = 'https://wa.me/50940622865?text=' +
+    encodeURIComponent('Bonjour, je souhaite commander ' + product.name_fr + ' - ' + variant.format_label);
+}
+
+content.append(title, description, price);
+if (order) content.append(order);
           card.append(img, content);
           cards.push(card);
         });
