@@ -303,7 +303,11 @@ photoSel.appendChild(po);
 document.getElementById("glPanel").hidden=false;
 m.textContent="Connecté. Choisis un produit.";
 }
-
+function glChoosePhotoVariant(){
+const id=document.getElementById("glPhotoVariant").value;
+document.getElementById("glVariant").value=id;
+glLoadFields();
+  }
 function glLoadFields(){
 const id=document.getElementById("glVariant").value;
 glSelected=null;
